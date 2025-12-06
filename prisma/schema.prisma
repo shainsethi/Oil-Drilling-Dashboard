@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Well {
+  id        Int      @id @default(autoincrement())
+  name      String
+  depth     Float
+  createdAt DateTime @default(now()) @map("created_at")
+
+  wellData      WellData[]
+  uploadedFiles UploadedFile[]
+
+  @@map("wells")
+}
+
+model WellData {
+  id        Int     @id @default(autoincrement())
+  wellId    Int     @map("well_id")
+  depth     Float
+  sand      Float?
+  shal      Float?
+  ls        Float?
+  dol       Float?
+  dt        Float?
+  gr        Float?
+  lithology String?
+
+  well Well @relation(fields: [wellId], references: [id], onDelete: Cascade)
+
+  @@index([wellId])
+  @@map("well_data")
+}
+
+model UploadedFile {
+  id         Int      @id @default(autoincrement())
+  filename   String
+  filepath   String
+  wellId     Int      @map("well_id")
+  uploadedAt DateTime @default(now()) @map("uploaded_at")
+
+  well Well @relation(fields: [wellId], references: [id], onDelete: Cascade)
+
+  @@index([wellId])
+  @@map("uploaded_files")
+}
